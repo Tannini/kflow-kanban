@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Kflow Design Tokens — Edición Diciembre 2026
+   Estética: Spatial Calm & Precision Engineering (Obsidian Dark / Porcelain Light)
+   ========================================================================== */
+
+:root {
+  /* Tipografía */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", Menlo, Monaco, monospace;
+
+  /* Tamaños */
+  --text-xs: 0.72rem;     /* 11.5px */
+  --text-sm: 0.8125rem;   /* 13px */
+  --text-base: 0.875rem;  /* 14px */
+  --text-md: 0.9375rem;   /* 15px */
+  --text-lg: 1.0625rem;   /* 17px */
+  --text-xl: 1.3125rem;   /* 21px */
+  --text-2xl: 1.625rem;   /* 26px */
+
+  /* Espaciado & Radios */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 56px;
+
+  /* Movimiento */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+
+  /* Acentos semánticos de flujo (sobrios, alto contraste) */
+  --accent: #6366f1;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-ring: rgba(99, 102, 241, 0.36);
+
+  --emerald: #10b981;
+  --emerald-soft: rgba(16, 185, 129, 0.13);
+
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.13);
+
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+
+  --rose: #f43f5e;
+  --rose-soft: rgba(244, 63, 94, 0.14);
+
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.13);
+}
+
+/* Tema por defecto: Obsidian Dark */
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #09090b;
+  --bg-sidebar: #0d0d10;
+  --bg-topbar: rgba(9, 9, 11, 0.78);
+  --bg-column: #101014;
+  --bg-column-hover: #141419;
+  --bg-card: #16161b;
+  --bg-card-hover: #1b1b22;
+  --bg-elevated: #18181f;
+  --bg-glass: rgba(18, 18, 24, 0.84);
+  --bg-input: #0e0e12;
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --bg-subtle-hover: rgba(255, 255, 255, 0.075);
+
+  --border: rgba(255, 255, 255, 0.075);
+  --border-strong: rgba(255, 255, 255, 0.13);
+  --border-card: rgba(255, 255, 255, 0.07);
+  --border-card-hover: rgba(255, 255, 255, 0.15);
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-faint: #52525b;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  --shadow-card-drag: 0 22px 44px -10px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(99, 102, 241, 0.45);
+  --shadow-overlay: 0 28px 70px -12px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-toast: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
+
+  --ambient-glow: radial-gradient(65% 40% at 50% -12%, rgba(99, 102, 241, 0.10), transparent 70%);
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --backdrop-dim: rgba(0, 0, 0, 0.58);
+}
+
+/* Tema alternativo: Porcelain Light */
+[data-theme="light"] {
+  --bg-canvas: #f5f6f8;
+  --bg-sidebar: #fbfbfc;
+  --bg-topbar: rgba(251, 251, 252, 0.82);
+  --bg-column: #edeff3;
+  --bg-column-hover: #e7eaf0;
+  --bg-card: #ffffff;
+  --bg-card-hover: #fdfdfe;
+  --bg-elevated: #ffffff;
+  --bg-glass: rgba(255, 255, 255, 0.86);
+  --bg-input: #f4f5f7;
+  --bg-subtle: rgba(15, 23, 42, 0.04);
+  --bg-subtle-hover: rgba(15, 23, 42, 0.075);
+
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.15);
+  --border-card: rgba(15, 23, 42, 0.075);
+  --border-card-hover: rgba(15, 23, 42, 0.18);
+
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --text-faint: #a1a1aa;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.045), 0 1px 1px rgba(15, 23, 42, 0.02);
+  --shadow-card-drag: 0 20px 38px -10px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(99, 102, 241, 0.45);
+  --shadow-overlay: 0 26px 64px -12px rgba(15, 23, 42, 0.20), 0 0 0 1px rgba(15, 23, 42, 0.09);
+  --shadow-toast: 0 14px 32px -8px rgba(15, 23, 42, 0.18);
+
+  --ambient-glow: radial-gradient(60% 35% at 50% -10%, rgba(99, 102, 241, 0.06), transparent 70%);
+  --chart-grid: rgba(15, 23, 42, 0.07);
+  --backdrop-dim: rgba(15, 23, 42, 0.32);
+
+  --accent: #4f46e5;
+  --emerald: #059669;
+  --sky: #0284c7;
+  --amber: #d97706;
+  --rose: #e11d48;
+  --violet: #7c3aed;
+}

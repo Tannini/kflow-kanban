@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kflow — Plataforma de Kanban Agéntico y Métricas de Flujo (2026)</title>
+  <meta name="description" content="Plataforma digital independiente de Kanban agéntico, métricas de flujo probabilísticas (P50/P85/P95), Flight Levels, simulador Monte Carlo y telemetría e-Kanban." />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal"></aside>
+
+    <div class="main-area">
+      <header class="topbar" id="topbar"></header>
+      <main class="view-root" id="view-root"></main>
+    </div>
+  </div>
+
+  <!-- Overlays -->
+  <div class="overlay-backdrop" id="overlay-backdrop"></div>
+  <aside class="drawer" id="card-drawer" aria-label="Inspector de tarjeta"></aside>
+
+  <!-- Command Palette (⌘K) -->
+  <div class="modal cmd-modal" id="cmd-modal" role="dialog" aria-modal="true" aria-label="Paleta de comandos">
+    <div class="cmd-input-row">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="cmd-input" placeholder="Buscar tarjetas, industrias, métricas o comandos..." autocomplete="off" />
+      <kbd>Esc</kbd>
+    </div>
+    <div class="cmd-list" id="cmd-list"></div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div class="modal" id="generic-modal" role="dialog" aria-modal="true"></div>
+
+  <!-- Chart Tooltip & Toast Stack -->
+  <div class="chart-tooltip" id="chart-tooltip"></div>
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Supabase JS v2 (opcional: si no hay red o credenciales, opera 100% en localStorage) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+
+  <!-- Scripts (orden sin dependencias de bundler; funciona directo desde file:// o localhost) -->
+  <script src="js/ui/icons.js"></script>
+  <script src="js/data/templates.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-sync.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui/components.js"></script>
+  <script src="js/ui/overlays.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
