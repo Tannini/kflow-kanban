@@ -1,5 +1,5 @@
 -- Kflow schema and access control.
--- Anonymous visitors can read shared boards. Only authenticated editors can write.
+-- Anyone with the link may create and update cards in Marketing y Diseño.
 create table if not exists public.kflow_workspaces (
   id text primary key,
   name text not null,
@@ -84,32 +84,18 @@ create trigger trg_kflow_agent_state_updated before update on public.kflow_agent
 for each row execute function public.kflow_touch_updated_at();
 
 create or replace function public.kflow_is_editor()
-returns boolean
-language sql stable security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from public.kflow_user_roles
-    where user_id = (select auth.uid()) and role = 'editor'
-  );
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.kflow_user_roles where user_id = (select auth.uid()) and role = 'editor');
 $$;
-
 create or replace function public.kflow_create_default_role()
-returns trigger
-language plpgsql security definer
-set search_path = ''
-as $$
+returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.kflow_user_roles(user_id, role)
-  values (new.id, 'viewer')
-  on conflict (user_id) do nothing;
+  insert into public.kflow_user_roles(user_id, role) values (new.id, 'viewer') on conflict (user_id) do nothing;
   return new;
 end;
 $$;
-
 drop trigger if exists trg_kflow_new_user_role on auth.users;
-create trigger trg_kflow_new_user_role
-after insert on auth.users for each row execute function public.kflow_create_default_role();
+create trigger trg_kflow_new_user_role after insert on auth.users for each row execute function public.kflow_create_default_role();
 
 alter table public.kflow_workspaces enable row level security;
 alter table public.kflow_cards enable row level security;
@@ -119,10 +105,11 @@ alter table public.kflow_user_roles enable row level security;
 drop policy if exists kflow_workspaces_read on public.kflow_workspaces;
 create policy kflow_workspaces_read on public.kflow_workspaces for select to anon, authenticated using (true);
 drop policy if exists kflow_workspaces_editor_insert on public.kflow_workspaces;
-create policy kflow_workspaces_editor_insert on public.kflow_workspaces for insert to authenticated with check ((select public.kflow_is_editor()));
 drop policy if exists kflow_workspaces_editor_update on public.kflow_workspaces;
-create policy kflow_workspaces_editor_update on public.kflow_workspaces for update to authenticated using ((select public.kflow_is_editor())) with check ((select public.kflow_is_editor()));
 drop policy if exists kflow_workspaces_editor_delete on public.kflow_workspaces;
+drop policy if exists kflow_public_marketing_manage on public.kflow_workspaces;
+create policy kflow_workspaces_editor_insert on public.kflow_workspaces for insert to authenticated with check ((select public.kflow_is_editor()));
+create policy kflow_workspaces_editor_update on public.kflow_workspaces for update to authenticated using ((select public.kflow_is_editor())) with check ((select public.kflow_is_editor()));
 create policy kflow_workspaces_editor_delete on public.kflow_workspaces for delete to authenticated using ((select public.kflow_is_editor()));
 
 drop policy if exists kflow_cards_read on public.kflow_cards;
@@ -133,6 +120,10 @@ drop policy if exists kflow_cards_editor_update on public.kflow_cards;
 create policy kflow_cards_editor_update on public.kflow_cards for update to authenticated using ((select public.kflow_is_editor())) with check ((select public.kflow_is_editor()));
 drop policy if exists kflow_cards_editor_delete on public.kflow_cards;
 create policy kflow_cards_editor_delete on public.kflow_cards for delete to authenticated using ((select public.kflow_is_editor()));
+drop policy if exists kflow_public_marketing_cards_insert on public.kflow_cards;
+create policy kflow_public_marketing_cards_insert on public.kflow_cards for insert to anon, authenticated with check (workspace_id = 'marketing');
+drop policy if exists kflow_public_marketing_cards_update on public.kflow_cards;
+create policy kflow_public_marketing_cards_update on public.kflow_cards for update to anon, authenticated using (workspace_id = 'marketing') with check (workspace_id = 'marketing');
 
 drop policy if exists kflow_agent_state_read on public.kflow_agent_state;
 create policy kflow_agent_state_read on public.kflow_agent_state for select to anon, authenticated using (true);
@@ -144,17 +135,13 @@ drop policy if exists kflow_agent_state_editor_delete on public.kflow_agent_stat
 create policy kflow_agent_state_editor_delete on public.kflow_agent_state for delete to authenticated using ((select public.kflow_is_editor()));
 
 drop policy if exists kflow_user_roles_read_self_or_editor on public.kflow_user_roles;
-create policy kflow_user_roles_read_self_or_editor on public.kflow_user_roles for select to authenticated
-using (user_id = (select auth.uid()) or (select public.kflow_is_editor()));
+create policy kflow_user_roles_read_self_or_editor on public.kflow_user_roles for select to authenticated using (user_id = (select auth.uid()) or (select public.kflow_is_editor()));
 drop policy if exists kflow_user_roles_editor_insert on public.kflow_user_roles;
-create policy kflow_user_roles_editor_insert on public.kflow_user_roles for insert to authenticated
-with check ((select public.kflow_is_editor()));
+create policy kflow_user_roles_editor_insert on public.kflow_user_roles for insert to authenticated with check ((select public.kflow_is_editor()));
 drop policy if exists kflow_user_roles_editor_update on public.kflow_user_roles;
-create policy kflow_user_roles_editor_update on public.kflow_user_roles for update to authenticated
-using ((select public.kflow_is_editor())) with check ((select public.kflow_is_editor()));
+create policy kflow_user_roles_editor_update on public.kflow_user_roles for update to authenticated using ((select public.kflow_is_editor())) with check ((select public.kflow_is_editor()));
 drop policy if exists kflow_user_roles_editor_delete on public.kflow_user_roles;
-create policy kflow_user_roles_editor_delete on public.kflow_user_roles for delete to authenticated
-using ((select public.kflow_is_editor()));
+create policy kflow_user_roles_editor_delete on public.kflow_user_roles for delete to authenticated using ((select public.kflow_is_editor()));
 
 do $$
 begin
@@ -180,3 +167,4 @@ grant select on public.kflow_workspaces, public.kflow_cards, public.kflow_agent_
 grant select, insert, update, delete on public.kflow_workspaces, public.kflow_cards, public.kflow_agent_state to authenticated;
 grant select, insert, update, delete on public.kflow_user_roles to authenticated;
 grant execute on function public.kflow_is_editor() to authenticated;
+grant insert, update on public.kflow_cards to anon;

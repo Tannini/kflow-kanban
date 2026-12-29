@@ -67,3 +67,12 @@ El repositorio incluye [`vercel.json`](vercel.json) listo para despliegue estát
 - `js/ui/icons.js`, `js/ui/components.js`, `js/ui/overlays.js` — Vistas, drawer y modales
 - `js/app.js` — Controlador principal, Drag & Drop y atajos de teclado
 - `server.py` / `Iniciar Kflow.command` — Lanzador local opcional
+
+
+## Acceso compartido
+
+El tablero **Marketing y Diseño** permite crear y actualizar tareas a cualquier persona con el enlace, sin iniciar sesión. Supabase limita esas escrituras al espacio `marketing`; borrar tarjetas, cambiar configuración y los demás espacios mantienen sus permisos. Las personas del selector son responsables ficticios de tareas, no cuentas de acceso.
+
+## Asistente Kflow
+
+El botón **Asistente** abre un chat conectado a las tareas y responsables del tablero activo. Puede consultar etapas y asignaciones, crear tareas, asignarlas y moverlas entre etapas. El chat se ejecuta en el navegador sin enviar una clave de IA; por ahora responde mediante comandos y consultas guiadas del tablero. El dictado y la lectura de respuestas usan las funciones de voz disponibles en el navegador. El selector muestra las voces que el equipo tenga instaladas y permite probarlas.

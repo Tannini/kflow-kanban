@@ -410,7 +410,7 @@
     }
   };
 
-  // RLS is the security boundary; this guard keeps the local UI in sync with it.
+  // Public Kflow board: collaborators may edit without authentication.
   const editorOnlyMethods = [
     "addCard", "updateCard", "moveCard", "deleteCard", "updateColumn",
     "updateWorkspaceSettings", "addOkr", "setAgentMaturity", "toggleAgent",
@@ -420,7 +420,6 @@
   editorOnlyMethods.forEach((name) => {
     const original = window.KflowStore[name];
     window.KflowStore[name] = function (...args) {
-      if (window.KflowSupabase?.isConnected?.() && !window.KflowSupabase.isEditor()) return null;
       return original.apply(this, args);
     };
   });

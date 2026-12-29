@@ -130,7 +130,6 @@
         </div>
       </div>
       <div class="drawer-footer">
-        <button class="btn btn-danger btn-sm" data-action="delete-card" data-card-id="${esc(card.id)}">${I.trash} Eliminar</button>
         <button class="btn btn-primary btn-sm" data-action="close-drawer">Listo</button>
       </div>
     `;

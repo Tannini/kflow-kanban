@@ -18,9 +18,7 @@
 
   let lastRecs = [];
 
-  function isEditor() {
-    return !window.KflowSupabase?.isConnected?.() || window.KflowSupabase.isEditor();
-  }
+  function isEditor() { return true; }
 
   const editorActions = new Set([
     "undo", "open-create", "open-new-okr", "edit-col", "start-inline-add",
@@ -73,7 +71,7 @@
   }
 
   function doUndo() {
-    if (!isEditor()) return showToast("Acceso de solo lectura", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     if (window.KflowStore.undo()) {
       showToast("Cambio deshecho", "success", false);
     } else {
@@ -186,10 +184,12 @@
         <button class="btn btn-icon btn-ghost" data-action="undo" title="Deshacer (⌘Z)" ${window.KflowStore.canUndo() ? "" : "style='opacity:0.4'"}>${I.undo}</button>
         <button class="btn btn-icon btn-ghost" data-action="open-shortcuts" title="Atajos de teclado (?)">${I.keyboard}</button>
         <button class="btn btn-icon btn-ghost" data-action="toggle-theme" title="Alternar tema">${state.theme === "dark" ? I.sun : I.moon}</button>
+        <button class="btn btn-secondary btn-sm assistant-open-button" data-action="open-assistant" aria-expanded="false" aria-controls="assistant-panel">${I.sparkles}<span>Asistente</span></button>
         ${isEditor() ? `<button class="btn btn-primary" data-action="open-create">${I.plus}<span>Nueva</span></button>` : ""}
-        <button class="btn btn-secondary btn-sm" data-action="open-settings" title="Cuenta y permisos">${window.KflowSupabase?.isConnected?.() ? (window.KflowSupabase.getAuthState().user ? esc(window.KflowSupabase.getAuthState().user.email || "Cuenta") : "Solo lectura") : "Local"}</button>
+        <button class="btn btn-secondary btn-sm" data-action="open-settings" title="Colaboración en Kflow">${window.KflowSupabase?.isConnected?.() ? "Edición abierta" : "Local"}</button>
       </div>
     `;
+    topbar.querySelector('[data-action="open-assistant"]')?.setAttribute("aria-expanded", String(window.KflowAssistant?.isOpen?.() || false));
 
     // Main View
     const viewRoot = document.getElementById("view-root");
@@ -407,7 +407,7 @@
   }
 
   function openCreateModal() {
-    if (!isEditor()) return showToast("Solo un usuario editor puede modificar el tablero", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     const ws = window.KflowStore.getActiveWorkspace();
     showModal("create", `
       <div class="drawer-header">
@@ -450,7 +450,7 @@
   }
 
   function openColumnModal(colId) {
-    if (!isEditor()) return showToast("Solo un usuario editor puede modificar el tablero", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     const col = window.KflowStore.getColumn(colId);
     if (!col) return;
     showModal("col", `
@@ -481,7 +481,7 @@
   }
 
   function openNewOkrModal() {
-    if (!isEditor()) return showToast("Solo un usuario editor puede modificar el tablero", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     const ws = window.KflowStore.getActiveWorkspace();
     showModal("okr", `
       <div class="drawer-header">
@@ -511,145 +511,20 @@
   }
 
   function openSettingsModal() {
-    const ws = window.KflowStore.getActiveWorkspace();
     const sbSt = window.KflowSupabase ? window.KflowSupabase.getStatus() : { status: "local", message: "Modo local" };
-    const auth = window.KflowSupabase ? window.KflowSupabase.getAuthState() : { user: null, role: "viewer", loading: false };
-    const connected = sbSt.status === "connected";
     showModal("settings", `
       <div class="drawer-header">
-        <strong style="font-size:15px">Cuenta, permisos y datos</strong>
+        <strong style="font-size:15px">Colaboración en Kflow</strong>
         <button class="btn btn-icon btn-ghost" data-action="close-modal">${I.close}</button>
       </div>
       <div class="drawer-body" style="gap:14px">
         <section style="display:flex;flex-direction:column;gap:9px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg-subtle)">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
-            <strong>Acceso a Kflow</strong>
-            <span class="micro-badge ${auth.role === "editor" ? "ok" : ""}">${connected ? (auth.user ? (auth.role === "editor" ? "Editor" : "Solo lectura") : "Lectura pública") : "Modo local"}</span>
-          </div>
-          ${connected && auth.user ? `
-            <div style="font-size:12px;color:var(--text-muted)">${esc(auth.user.email || "Usuario autenticado")} · ${auth.role === "editor" ? "puede editar" : "puede visualizar"}</div>
-            <button class="btn btn-secondary btn-sm" id="auth-signout">Cerrar sesión</button>
-          ` : connected ? `
-            <div style="font-size:12px;color:var(--text-muted)">El tablero se puede consultar sin iniciar sesión. Inicia sesión para editar con una cuenta autorizada.</div>
-            <label class="field"><span>Correo</span><input class="input" id="auth-email" type="email" autocomplete="username" /></label>
-            <label class="field"><span>Contraseña</span><input class="input" id="auth-password" type="password" autocomplete="current-password" /></label>
-            <button class="btn btn-primary" id="auth-signin">Iniciar sesión</button>
-          ` : `
-            <div style="font-size:12px;color:var(--text-muted)">${esc(sbSt.message)}. La vista compartida se habilitará cuando Supabase tenga el esquema aplicado.</div>
-          `}
-          <div style="font-size:11px;color:var(--text-muted)">Lectura del proyecto compartida por enlace · edición protegida por rol en Supabase</div>
+          <strong>Edición compartida</strong>
+          <div style="font-size:12px;color:var(--text-muted)">Cualquier persona con el enlace puede crear tareas, asignarlas y cambiar su estado. No se requiere iniciar sesión.</div>
         </section>
-        <div class="field-row">
-          <div class="field">
-            <label>Objetivo SLE (días)</label>
-            <input class="input mono" type="number" min="1" max="60" id="st-sle" value="${ws.sleDays}" />
-          </div>
-          <div class="field">
-            <label>Aplicación de límite WIP</label>
-            <select class="select" id="st-wipmode">
-              <option value="soft" ${ws.wipMode === "soft" ? "selected" : ""}>Alerta (permite exceder)</option>
-              <option value="strict" ${ws.wipMode === "strict" ? "selected" : ""}>Estricto (bloquea exceso)</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn btn-primary" id="st-save-ws">Guardar reglas de flujo</button>
-        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0"/>
-        <div style="font-size:11px;color:var(--text-muted)">Base de datos: ${esc(sbSt.message)}.</div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0"/>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <label style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase">Portabilidad (Backup JSON)</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-secondary" id="st-export">${I.download} Exportar JSON</button>
-            <label class="btn btn-secondary" style="cursor:pointer">${I.upload} Importar JSON<input type="file" id="st-import" accept=".json" hidden /></label>
-            <button class="btn btn-danger" id="st-reset">Restaurar datos demo</button>
-          </div>
-        </div>
+        <div style="font-size:11px;color:var(--text-muted)">Conexión de datos: ${esc(sbSt.message)}.</div>
       </div>
     `);
-    applyPermissionUI();
-    document.getElementById("auth-signin")?.addEventListener("click", async () => {
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      if (!email || !password) return showToast("Ingresa correo y contraseña", "warn");
-      try {
-        const result = await window.KflowSupabase.signIn(email, password);
-        showToast(result.role === "editor" ? "Sesión de edición iniciada" : "Sesión de solo lectura iniciada", "success");
-        render("auth");
-        openSettingsModal();
-      } catch (err) {
-        showToast(err.message || "No se pudo iniciar sesión", "error");
-      }
-    });
-    document.getElementById("auth-signout")?.addEventListener("click", async () => {
-      try {
-        await window.KflowSupabase.signOut();
-        showToast("Sesión cerrada", "info");
-        render("auth");
-        openSettingsModal();
-      } catch (err) {
-        showToast(err.message || "No se pudo cerrar sesión", "error");
-      }
-    });
-    document.getElementById("st-save-ws").addEventListener("click", () => {
-      window.KflowStore.updateWorkspaceSettings({
-        sleDays: Math.max(1, parseInt(document.getElementById("st-sle").value, 10) || 7),
-        wipMode: document.getElementById("st-wipmode").value
-      });
-      closeAllModals();
-      showToast("Reglas de flujo actualizadas", "success", true);
-    });
-    document.getElementById("sb-connect")?.addEventListener("click", async () => {
-      const url = document.getElementById("sb-url").value.trim();
-      const key = document.getElementById("sb-key").value.trim();
-      if (!url || !key) { showToast("Ingresa URL y Anon/Publishable Key de Supabase", "warn"); return; }
-      window.KflowSupabase.saveConfig(url, key);
-      const ok = await window.KflowSupabase.connect();
-      showToast(ok ? "Conectado a Supabase con Realtime" : "No se pudo conectar (revisa URL, key y schema.sql)", ok ? "success" : "error");
-    });
-    document.getElementById("sb-push")?.addEventListener("click", async () => {
-      try {
-        await window.KflowSupabase.pushAll();
-        showToast("Datos locales sincronizados en Supabase", "success");
-      } catch (err) {
-        showToast(err.message || "Conecta Supabase primero", "error");
-      }
-    });
-    document.getElementById("sb-disconnect")?.addEventListener("click", async () => {
-      await window.KflowSupabase.disconnect();
-      showToast("Volviste a modo localStorage", "info");
-    });
-    document.getElementById("st-export").addEventListener("click", () => {
-      const blob = new Blob([window.KflowStore.exportJSON()], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `kflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("Backup JSON descargado", "success");
-    });
-    document.getElementById("st-import").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          window.KflowStore.importJSON(reader.result);
-          closeAllModals();
-          showToast("Datos importados correctamente", "success");
-        } catch (err) {
-          showToast(err.message || "Error al importar JSON", "error");
-        }
-      };
-      reader.readAsText(file);
-    });
-    document.getElementById("st-reset").addEventListener("click", () => {
-      if (confirm("¿Restaurar todos los tableros de demostración a su estado inicial?")) {
-        window.KflowStore.resetAll();
-        closeAllModals();
-        showToast("Datos restaurados", "info");
-      }
-    });
   }
 
   function openShortcutsModal() {
@@ -679,7 +554,7 @@
 
   /* ---------- Actions ---------- */
   function runAgentSweep() {
-    if (!isEditor()) return showToast("Acceso de solo lectura", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     const ws = window.KflowStore.getActiveWorkspace();
     const metrics = window.KflowMetrics.computeWorkspaceMetrics(ws);
     const recs = window.KflowAgents.analyzeWorkspace(ws, metrics, window.KflowStore.getState().agentConfig);
@@ -706,7 +581,7 @@
   }
 
   function triggerIoT() {
-    if (!isEditor()) return showToast("Acceso de solo lectura", "warn");
+    if (!isEditor()) return showToast("Edición disponible para colaboradores", "warn");
     const card = window.KflowStore.simulateIoTSignal();
     showToast(`Señal IoT recibida → ${card.id}`, "success", true);
   }
@@ -748,6 +623,7 @@
       const act = actionEl.dataset.action;
       if (act === "toggle-sidebar") window.KflowStore.toggleSidebar();
       else if (act === "toggle-theme") window.KflowStore.toggleTheme();
+      else if (act === "open-assistant") window.KflowAssistant?.toggle();
       else if (act === "undo") doUndo();
       else if (act === "open-cmd") openCommandPalette();
       else if (act === "open-create") openCreateModal();
@@ -947,6 +823,7 @@
       return;
     }
     if (e.key === "Escape") {
+      window.KflowAssistant?.close();
       closeAllModals();
       window.KflowStore.selectCard(null);
       uiLocal.inlineAddColId = null;
@@ -998,7 +875,7 @@
   });
   if (window.KflowSupabase) {
     window.KflowSupabase.onStatus(() => render(null, "sb-status"));
-    window.KflowSupabase.onAuthStateChange(() => render(null, "auth-status"));
+    
     window.addEventListener("load", () => {
       window.KflowSupabase.connect();
     });

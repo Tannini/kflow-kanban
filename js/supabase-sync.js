@@ -16,45 +16,14 @@
   let pushTimer = null;
   let isApplyingRemote = false;
   const statusListeners = new Set();
-  const authListeners = new Set();
-  let authState = { user: null, role: "viewer", loading: false };
 
   function emitStatus() {
     statusListeners.forEach((fn) => fn({ status, message: statusMessage }));
   }
 
-  function emitAuth() {
-    authListeners.forEach((fn) => fn({ ...authState }));
-  }
-
-  async function refreshAuth(session) {
-    if (!client) {
-      authState = { user: null, role: "viewer", loading: false };
-      emitAuth();
-      return authState;
-    }
-    authState = { ...authState, loading: true };
-    emitAuth();
-    let nextSession = session;
-    if (typeof nextSession === "undefined") {
-      const { data, error } = await client.auth.getSession();
-      if (error) throw error;
-      nextSession = data.session;
-    }
-    const user = nextSession?.user || null;
-    let role = "viewer";
-    if (user) {
-      const { data, error } = await client.from("kflow_user_roles").select("role").eq("user_id", user.id).maybeSingle();
-      if (!error && data?.role === "editor") role = "editor";
-    }
-    authState = { user, role, loading: false };
-    emitAuth();
-    return authState;
-  }
-
   function isEditor() {
     // Keep the offline/localStorage mode fully editable.
-    return status === "local" || status === "error" || authState.role === "editor";
+    return true; // Public Kflow collaborators can edit without an account.
   }
 
   function getConfig() {
@@ -172,7 +141,6 @@
 
   async function seedAllToSupabase() {
     if (!client) return;
-    if (!isEditor()) throw new Error("Solo un usuario editor puede cargar datos en Supabase.");
     const state = window.KflowStore.getState();
     const wsRows = state.workspaces.map((ws, i) => mapWorkspaceToRow(ws, i));
     const cardRows = [];
@@ -269,8 +237,10 @@
           return;
         }
         const ws = window.KflowStore.getActiveWorkspace();
-        const idx = state.workspaces.findIndex((w) => w.id === ws.id);
-        await client.from("kflow_workspaces").upsert(mapWorkspaceToRow(ws, Math.max(0, idx)), { onConflict: "id" });
+        if (reason === "workspace") {
+          const idx = state.workspaces.findIndex((w) => w.id === ws.id);
+          await client.from("kflow_workspaces").upsert(mapWorkspaceToRow(ws, Math.max(0, idx)), { onConflict: "id" });
+        }
         const cardRows = ws.cards.map((c, ci) => mapCardToRow(c, ws.id, ci));
         if (cardRows.length) {
           for (let i = 0; i < cardRows.length; i += 50) {
@@ -337,19 +307,6 @@
       statusMessage = "Conectando a Supabase...";
       emitStatus();
       client = window.supabase.createClient(url, anonKey);
-      client.auth.onAuthStateChange((_event, session) => {
-        // Supabase recommends deferring follow-up Supabase calls from this callback.
-        setTimeout(async () => {
-          try {
-            await refreshAuth(session);
-            if (status === "connected") await pullFromSupabase();
-          } catch (err) {
-            statusMessage = `Error de acceso: ${err.message || err}`;
-            emitStatus();
-          }
-        }, 0);
-      });
-      await refreshAuth();
       await pullFromSupabase();
       setupRealtime();
       status = "connected";
@@ -370,8 +327,6 @@
     if (realtimeChannel && client) client.removeChannel(realtimeChannel);
     realtimeChannel = null;
     client = null;
-    authState = { user: null, role: "viewer", loading: false };
-    emitAuth();
     status = "local";
     statusMessage = "Modo local (sin Supabase)";
     emitStatus();
@@ -381,29 +336,8 @@
     getConfig,
     saveConfig,
     getStatus: () => ({ status, message: statusMessage }),
-    getAuthState: () => ({ ...authState }),
     isEditor,
     isConnected: () => status === "connected" || status === "connecting",
-    onAuthStateChange(fn) {
-      authListeners.add(fn);
-      return () => authListeners.delete(fn);
-    },
-    async signIn(email, password) {
-      if (!client) throw new Error("Supabase todavía no está conectado.");
-      const { error } = await client.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) throw error;
-      await refreshAuth();
-      await pullFromSupabase();
-      return { ...authState };
-    },
-    async signOut() {
-      if (!client) return;
-      const { error } = await client.auth.signOut();
-      if (error) throw error;
-      authState = { user: null, role: "viewer", loading: false };
-      emitAuth();
-      await pullFromSupabase();
-    },
     onStatus(fn) {
       statusListeners.add(fn);
       return () => statusListeners.delete(fn);
