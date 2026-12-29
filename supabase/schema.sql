@@ -173,3 +173,10 @@ begin
   alter publication supabase_realtime add table public.kflow_agent_state;
 exception when duplicate_object then null;
 end $$;
+
+-- PostgREST table privileges are separate from RLS policies.
+grant usage on schema public to anon, authenticated;
+grant select on public.kflow_workspaces, public.kflow_cards, public.kflow_agent_state to anon, authenticated;
+grant select, insert, update, delete on public.kflow_workspaces, public.kflow_cards, public.kflow_agent_state to authenticated;
+grant select, insert, update, delete on public.kflow_user_roles to authenticated;
+grant execute on function public.kflow_is_editor() to authenticated;

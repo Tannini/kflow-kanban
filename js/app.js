@@ -318,6 +318,12 @@
         window.KflowStore.setFilter({ search: bs.value });
       });
     }
+    const assigneeFilter = document.getElementById("assignee-filter");
+    if (assigneeFilter) {
+      assigneeFilter.addEventListener("change", () => {
+        window.KflowStore.setFilter({ assigneeId: assigneeFilter.value });
+      });
+    }
     const inlineAdd = document.getElementById("inline-add-input");
     if (inlineAdd) {
       inlineAdd.addEventListener("keydown", (e) => {

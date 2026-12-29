@@ -86,8 +86,8 @@
             ${subTotal ? `<span class="card-stat" title="Subtareas">${I.listChecks} ${subDone}/${subTotal}</span>` : ""}
           </div>
           ${member
-            ? `<span class="avatar" style="background:${member.color}" title="${esc(member.name)} (${esc(member.role)})">${esc(member.initials)}</span>`
-            : `<span class="avatar unassigned" title="Sin asignar">—</span>`}
+            ? `<span class="card-assignee" title="${esc(member.name)} · ${esc(member.role)}"><span class="avatar" style="background:${member.color}">${esc(member.initials)}</span><span class="card-assignee-name">${esc(member.name)}</span></span>`
+            : `<span class="card-assignee" title="Sin asignar"><span class="avatar unassigned">—</span><span class="card-assignee-name">Sin asignar</span></span>`}
         </div>
       </article>
     `;
@@ -192,6 +192,10 @@
             ${I.search}
             <input type="text" id="board-search" placeholder="Filtrar tarjetas..." value="${esc(f.search)}" />
           </div>
+          <select class="select assignee-filter" id="assignee-filter" aria-label="Filtrar por responsable">
+            <option value="all" ${f.assigneeId === "all" ? "selected" : ""}>Todos los responsables</option>
+            ${ws.team.map((member) => `<option value="${esc(member.id)}" ${f.assigneeId === member.id ? "selected" : ""}>${esc(member.name)}</option>`).join("")}
+          </select>
           <button class="chip ${f.onlyBlocked ? "active danger" : ""}" data-filter="onlyBlocked">${I.alert} Bloqueadas (${metrics.blockedCount})</button>
           <button class="chip ${f.onlyAging ? "active amber" : ""}" data-filter="onlyAging">${I.clock} En riesgo SLE (${metrics.agingAtRisk + metrics.agingWarning})</button>
           <button class="chip ${f.onlyUnassigned ? "active" : ""}" data-filter="onlyUnassigned">Sin asignar</button>

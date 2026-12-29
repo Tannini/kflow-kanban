@@ -1082,6 +1082,28 @@ kbd {
   padding-top: 2px;
 }
 
+.card-assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-assignee-name {
+  max-width: 118px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 10.5px;
+}
+
+.assignee-filter {
+  width: 166px;
+  height: 29px;
+  font-size: 11.5px;
+}
+
 .card-meta-left {
   display: flex;
   align-items: center;
